@@ -18,7 +18,7 @@ export default function History({ onEdit }: { onEdit: (date: string) => void }) 
     return [...Array(first).fill(null), ...Array.from({ length: n }, (_, i) => todayKey(new Date(cursor.getFullYear(), cursor.getMonth(), i + 1)))]
   }, [cursor])
 
-  const list = useMemo(() => Object.values(state.days).filter((d) => d.completed || dayKcal(d) > 0 || d.note).sort((a, b) => b.date.localeCompare(a.date)), [state.days])
+  const list = useMemo(() => Object.values(state.days).filter((d) => d.completed || dayKcal(d) > 0 || d.note || d.absDone).sort((a, b) => b.date.localeCompare(a.date)), [state.days])
   const selDay: DayLog = state.days[sel] ?? emptyDay(sel)
   const [editNote, setEditNote] = useState(false)
 
@@ -38,7 +38,7 @@ export default function History({ onEdit }: { onEdit: (date: string) => void }) 
           {cells.map((k, i) => {
             if (!k) return <div key={i} />
             const d = state.days[k]
-            const has = d && (dayKcal(d) > 0 || d.note || d.water)
+            const has = d && (dayKcal(d) > 0 || d.note || d.water || d.absDone)
             const isToday = k === todayKey()
             return (
               <button key={k} onClick={() => setSel(k)}
@@ -92,6 +92,7 @@ export default function History({ onEdit }: { onEdit: (date: string) => void }) 
                     <span className="text-sky-400">{(d.water / 1000).toFixed(1)} L</span>
                     {d.sleepH ? <span>{d.sleepH} sa</span> : null}
                     {wp.done > 0 && <span className="flex items-center gap-1 text-emerald"><Dumbbell size={11} /> {Math.round(wp.pct * 100)}%</span>}
+                    {d.absDone && <span className="text-emerald">karın ✓</span>}
                     {d.school && <span className="flex items-center gap-1"><GraduationCap size={11} /> okul</span>}
                   </div>
                   {d.note && <p className="mt-2 line-clamp-2 text-[12px] text-slate-400">{d.note}</p>}
@@ -118,6 +119,12 @@ function DayDetail({ day }: { day: DayLog }) {
         <Stat icon={<Dumbbell size={14} />} k="Antrenman" v={`${Math.round(wp.pct * 100)}%`} color="#10B981" />
       </div>
       {day.kcalExpr?.trim() && <div className="rounded-xl bg-white/[.03] p-2.5 font-mono text-[12px] text-mute">{day.kcalExpr} = <b className="text-slate-200">{kcal} kcal</b></div>}
+      {(day.absDone || (day.absRounds ?? 0) > 0) && (
+        <div className="flex items-center justify-between rounded-xl bg-white/[.03] p-2.5 text-[13px]">
+          <span className="text-slate-300">Karın rutini</span>
+          <span className="font-mono text-emerald">{day.absRounds ? `${day.absRounds} tur` : ''}{day.absDone ? ' ✓' : ''}</span>
+        </div>
+      )}
       {wp.done > 0 && (
         <div>
           <div className="label mb-1.5">Antrenman detayı</div>

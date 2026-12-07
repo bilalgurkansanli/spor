@@ -23,6 +23,8 @@ export interface DayLog {
   note: string
   school: boolean
   workout: WorkoutLog
+  absRounds?: number
+  absDone?: boolean
   completed: boolean
   score?: number
   completedAt?: string
@@ -40,6 +42,7 @@ export interface AppState {
   plankRecord: number
   customGifs: Record<string, string>
   lastBackup?: string
+  absTarget?: number
 }
 
 const KEY = 'recomp-tracker-v1'
@@ -60,7 +63,7 @@ export function emptyWorkout(): WorkoutLog {
 }
 
 export function emptyDay(date: string): DayLog {
-  return { date, meals: [], kcalExpr: '', water: 0, morningWater: false, sleepH: null, sleepQ: 0, note: '', school: false, workout: emptyWorkout(), completed: false }
+  return { date, meals: [], kcalExpr: '', water: 0, morningWater: false, sleepH: null, sleepQ: 0, note: '', school: false, workout: emptyWorkout(), absRounds: 0, absDone: false, completed: false }
 }
 
 const initial: AppState = { version: 1, profile: null, days: {}, measurements: [], plankRecord: 0, customGifs: {} }
@@ -141,7 +144,9 @@ export function dayScore(day: DayLog) {
   if (day.sleepH) s += 15 * Math.min(1, day.sleepH / 7.5)
   // Antrenman 20 (antrenman olmayan günlerde dinlenme puanı 12)
   const wp = workoutProgress(day.workout)
-  s += wp.done > 0 ? 20 * Math.max(0.5, wp.pct) : 12
+  let train = wp.done > 0 ? 20 * Math.max(0.5, wp.pct) : 12
+  if (day.absDone) train = Math.min(20, train + 6)
+  s += train
   return Math.round(Math.min(100, s))
 }
 
@@ -203,6 +208,7 @@ export function normalize(v: unknown): AppState {
     plankRecord: s.plankRecord ?? 0,
     customGifs: s.customGifs ?? {},
     lastBackup: s.lastBackup,
+    absTarget: s.absTarget,
   }
 }
 

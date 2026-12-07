@@ -206,3 +206,37 @@ export const LEGACY_EXERCISES: Record<string, string> = {
   'seated-leg-curl': 'Seated Leg Curl',
   'decline-crunch': 'Decline Weighted Crunch',
 }
+
+// Evde her gün yapılan karın rutini (mat üstünde, ekipmansız). Süre tabanlı devre.
+export interface AbsMove {
+  id: string
+  name: string
+  target: string
+  work: number
+  note: string
+  dbId: string
+  muscles: Muscle[]
+  motion: Motion
+}
+
+export const ABS_REST = 20
+export const ABS_ROUND_REST = 60
+
+export const ABS_ROUTINE: AbsMove[] = [
+  { id: 'crunch', name: 'Crunch', target: 'Üst karın', work: 40, dbId: 'Crunches', muscles: ['abs'], motion: 'crunch',
+    note: 'Bel yere yapışık, çene ile göğüs arasında yumruk kadar boşluk. Kürek kemiklerini kaldır, tepede 1 sn sık, yavaş in.' },
+  { id: 'seated-tuck', name: 'Oturarak Diz Çekme', target: 'Alt karın', work: 40, dbId: 'Seated_Leg_Tucks', muscles: ['lowerabs', 'abs'], motion: 'legraise',
+    note: 'Eller arkada yerde, gövde hafif geride. Dizleri göğse çek, sonra bacakları yere değdirmeden uzat.' },
+  { id: 'bicycle', name: 'Bisiklet Mekik', target: 'Yan karın (bel)', work: 40, dbId: 'Air_Bike', muscles: ['abs', 'core'], motion: 'crunch',
+    note: 'Dirseği karşı dizine döndür, diğer bacağı uzat. Hızlı değil, her tarafta omzu iyice çevirerek.' },
+  { id: 'flutter', name: 'Makas', target: 'Alt karın', work: 40, dbId: 'Flutter_Kicks', muscles: ['lowerabs'], motion: 'legraise',
+    note: 'Eller kalçanın altında, bel yere bastırılmış. Bacaklar yerden 15-20 cm yukarıda, küçük hareketlerle değiştir. Bel kalkarsa bacakları yükselt.' },
+  { id: 'toe-touch', name: 'Ayağa Uzanma', target: 'Üst karın', work: 40, dbId: 'Toe_Touchers', muscles: ['abs'], motion: 'crunch',
+    note: 'Bacaklar dik havada. Elleri ayak uçlarına uzatırken kürek kemiklerini yerden kaldır, yavaş in.' },
+  { id: 'heel-touch', name: 'Topuk Dokunma', target: 'Yan karın (bel)', work: 40, dbId: 'Alternate_Heel_Touchers', muscles: ['abs', 'core'], motion: 'crunch',
+    note: 'Dizler bükülü, ayaklar yerde, omuzlar hafif havada. Yana eğilerek aynı taraftaki topuğa dokun.' },
+  { id: 'plank-knee', name: 'Plank Diz Çekme (yavaş)', target: 'Tüm core', work: 40, dbId: 'Mountain_Climbers', muscles: ['core', 'abs'], motion: 'hold',
+    note: 'Plank pozisyonu, kalça omuz hizasında. Dizleri sırayla göğse yavaşça çek; zıplama yok.' },
+  { id: 'vacuum', name: 'Karın Vakumu', target: 'İç korse (bel çevresi)', work: 30, dbId: 'Stomach_Vacuum', muscles: ['core'], motion: 'hold',
+    note: 'Diz üstü, eller dizlerde. Nefesi tamamen ver, göbeği içe ve yukarı çek, 10-15 sn tut. Nefes al, tekrarla.' },
+]

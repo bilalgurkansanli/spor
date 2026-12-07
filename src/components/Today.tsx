@@ -4,6 +4,7 @@ import { AlertTriangle, Calculator, CheckCircle2, Droplets, Eraser, Flame, Gradu
 import { SCHOOL_STRATEGIES, TARGETS, type Meal } from '../lib/plan'
 import { dayKcal, dayScore, streak, sumKcal, useStore, workoutProgress } from '../lib/store'
 import { Card, Pill, Ring, Toggle } from './ui'
+import AbsRoutine from './AbsRoutine'
 
 export function kcalStatus(kcal: number) {
   if (kcal === 0) return { color: '#64748B', label: 'Henüz kayıt yok', tone: 'mute' as const }
@@ -67,8 +68,12 @@ export default function Today() {
         <Sleep />
       </div>
 
+      <div className="lg:col-span-7">
+        <AbsRoutine />
+      </div>
+
       {/* Not */}
-      <Card className="lg:col-span-7" title="Günlük Not" icon={<NotebookPen size={16} />}>
+      <Card className="lg:col-span-12" title="Günlük Not" icon={<NotebookPen size={16} />}>
         <textarea
           className="input min-h-[150px] resize-y leading-relaxed"
           placeholder="Bugün enerjin nasıldı? Antrenman hissiyatı, beslenme notları…"
