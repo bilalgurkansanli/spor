@@ -208,9 +208,13 @@ export const LEGACY_EXERCISES: Record<string, string> = {
 }
 
 // Evde her gün yapılan karın rutini (mat üstünde, ekipmansız). Süre tabanlı devre.
+// Katalogdaki hareketlerden kullanıcı kendi rutinini seçer.
+export type AbsGroup = 'Üst karın' | 'Alt karın' | 'Yan karın' | 'Core' | 'Bacak'
+
 export interface AbsMove {
   id: string
   name: string
+  group: AbsGroup
   target: string
   work: number
   note: string
@@ -221,22 +225,68 @@ export interface AbsMove {
 
 export const ABS_REST = 20
 export const ABS_ROUND_REST = 60
+export const ABS_GROUPS: AbsGroup[] = ['Üst karın', 'Alt karın', 'Yan karın', 'Core', 'Bacak']
 
-export const ABS_ROUTINE: AbsMove[] = [
-  { id: 'crunch', name: 'Crunch', target: 'Üst karın', work: 40, dbId: 'Crunches', muscles: ['abs'], motion: 'crunch',
-    note: 'Bel yere yapışık, çene ile göğüs arasında yumruk kadar boşluk. Kürek kemiklerini kaldır, tepede 1 sn sık, yavaş in.' },
-  { id: 'seated-tuck', name: 'Oturarak Diz Çekme', target: 'Alt karın', work: 40, dbId: 'Seated_Leg_Tucks', muscles: ['lowerabs', 'abs'], motion: 'legraise',
-    note: 'Eller arkada yerde, gövde hafif geride. Dizleri göğse çek, sonra bacakları yere değdirmeden uzat.' },
-  { id: 'bicycle', name: 'Bisiklet Mekik', target: 'Yan karın (bel)', work: 40, dbId: 'Air_Bike', muscles: ['abs', 'core'], motion: 'crunch',
-    note: 'Dirseği karşı dizine döndür, diğer bacağı uzat. Hızlı değil, her tarafta omzu iyice çevirerek.' },
-  { id: 'flutter', name: 'Makas', target: 'Alt karın', work: 40, dbId: 'Flutter_Kicks', muscles: ['lowerabs'], motion: 'legraise',
-    note: 'Eller kalçanın altında, bel yere bastırılmış. Bacaklar yerden 15-20 cm yukarıda, küçük hareketlerle değiştir. Bel kalkarsa bacakları yükselt.' },
-  { id: 'toe-touch', name: 'Ayağa Uzanma', target: 'Üst karın', work: 40, dbId: 'Toe_Touchers', muscles: ['abs'], motion: 'crunch',
-    note: 'Bacaklar dik havada. Elleri ayak uçlarına uzatırken kürek kemiklerini yerden kaldır, yavaş in.' },
-  { id: 'heel-touch', name: 'Topuk Dokunma', target: 'Yan karın (bel)', work: 40, dbId: 'Alternate_Heel_Touchers', muscles: ['abs', 'core'], motion: 'crunch',
-    note: 'Dizler bükülü, ayaklar yerde, omuzlar hafif havada. Yana eğilerek aynı taraftaki topuğa dokun.' },
-  { id: 'plank-knee', name: 'Plank Diz Çekme (yavaş)', target: 'Tüm core', work: 40, dbId: 'Mountain_Climbers', muscles: ['core', 'abs'], motion: 'hold',
-    note: 'Plank pozisyonu, kalça omuz hizasında. Dizleri sırayla göğse yavaşça çek; zıplama yok.' },
-  { id: 'vacuum', name: 'Karın Vakumu', target: 'İç korse (bel çevresi)', work: 30, dbId: 'Stomach_Vacuum', muscles: ['core'], motion: 'hold',
-    note: 'Diz üstü, eller dizlerde. Nefesi tamamen ver, göbeği içe ve yukarı çek, 10-15 sn tut. Nefes al, tekrarla.' },
+const m = (id: string, name: string, group: AbsGroup, target: string, dbId: string, muscles: Muscle[], motion: Motion, note: string, work = 40): AbsMove =>
+  ({ id, name, group, target, dbId, muscles, motion, note, work })
+
+export const ABS_CATALOG: AbsMove[] = [
+  // Üst karın
+  m('crunch', 'Crunch', 'Üst karın', 'Üst karın', 'Crunches', ['abs'], 'crunch',
+    'Bel yere yapışık, çene ile göğüs arasında yumruk kadar boşluk. Kürek kemiklerini kaldır, tepede 1 sn sık, yavaş in.'),
+  m('situp', 'Tam Mekik (Sit-Up)', 'Üst karın', 'Üst karın', 'Sit-Up', ['abs'], 'crunch',
+    'Dizler bükülü, ayaklar yerde. Gövdeyi dizlere kadar kaldır, omur omur yavaş in. Boynundan çekme.'),
+  m('toe-touch', 'Ayağa Uzanma', 'Üst karın', 'Üst karın', 'Toe_Touchers', ['abs'], 'crunch',
+    'Bacaklar dik havada. Elleri ayak uçlarına uzatırken kürek kemiklerini yerden kaldır, yavaş in.'),
+  m('v-up', 'V-Up (Çakı)', 'Üst karın', 'Tüm karın', 'Jackknife_Sit-Up', ['abs', 'lowerabs'], 'legraise',
+    'Sırtüstü, kollar başın üstünde. Kolları ve düz bacakları aynı anda kaldırıp ortada buluştur, kontrollü in. Zor gelirse dizleri bük.'),
+  // Alt karın
+  m('reverse-crunch', 'Ters Mekik', 'Alt karın', 'Alt karın', 'Reverse_Crunch', ['lowerabs'], 'legraise',
+    'Dizler 90°, eller yanda yerde. Kalçayı yerden hafifçe kaldırıp dizleri göğse kıvır, savurmadan in.'),
+  m('seated-tuck', 'Oturarak Diz Çekme', 'Alt karın', 'Alt karın', 'Seated_Leg_Tucks', ['lowerabs', 'abs'], 'legraise',
+    'Eller arkada yerde, gövde hafif geride. Dizleri göğse çek, sonra bacakları yere değdirmeden uzat.'),
+  m('leg-pull-in', 'Yatarak Diz Çekme', 'Alt karın', 'Alt karın', 'Leg_Pull-In', ['lowerabs'], 'legraise',
+    'Sırtüstü, eller kalçanın yanında. Dizleri göğse çek, sonra bacakları yere değdirmeden uzat.'),
+  m('lying-leg-raise', 'Yatarak Bacak Kaldırma', 'Alt karın', 'Alt karın', 'Flat_Bench_Lying_Leg_Raise', ['lowerabs'], 'legraise',
+    'Bel yere bastırılmış, bacaklar düz. Bacakları dik konuma kaldır, yere değdirmeden yavaşça indir.'),
+  m('flutter', 'Makas', 'Alt karın', 'Alt karın', 'Flutter_Kicks', ['lowerabs'], 'legraise',
+    'Eller kalçanın altında, bel yere bastırılmış. Bacaklar yerden 15-20 cm yukarıda, küçük hareketlerle aşağı-yukarı değiştir.'),
+  m('scissor', 'Çapraz Makas', 'Alt karın', 'Alt karın', 'Scissor_Kick', ['lowerabs'], 'legraise',
+    'Bel yerde, bacaklar havada düz. Bacakları yana açıp kapatarak üst üste çaprazla.'),
+  m('hip-raise', 'Dizler Bükülü Kalça Kaldırma', 'Alt karın', 'Alt karın', 'Bent-Knee_Hip_Raise', ['lowerabs'], 'legraise',
+    'Dizler bükülü havada. Alt karnı sıkarak kalçayı yerden birkaç cm kaldır, yavaşça indir.'),
+  // Yan karın
+  m('bicycle', 'Bisiklet Mekik', 'Yan karın', 'Yan karın (bel)', 'Air_Bike', ['abs', 'core'], 'crunch',
+    'Dirseği karşı dizine döndür, diğer bacağı uzat. Hızlı değil, her tarafta omzu iyice çevirerek.'),
+  m('heel-touch', 'Topuk Dokunma', 'Yan karın', 'Yan karın (bel)', 'Alternate_Heel_Touchers', ['abs', 'core'], 'crunch',
+    'Dizler bükülü, ayaklar yerde, omuzlar hafif havada. Yana eğilerek aynı taraftaki topuğa dokun.'),
+  m('cross-crunch', 'Çapraz Crunch', 'Yan karın', 'Yan karın (bel)', 'Cross-Body_Crunch', ['abs', 'core'], 'crunch',
+    'Eller başın yanında, dizler bükülü. Sağ dirseği sol dizine çaprazlayarak kalk, sonra diğer taraf.'),
+  m('oblique-crunch', 'Yan Crunch', 'Yan karın', 'Yan karın (bel)', 'Oblique_Crunches_-_On_The_Floor', ['abs', 'core'], 'crunch',
+    'Dizleri bir yana yatır, omuzlar yerde düz. Bu pozisyonda crunch yap; yarı sürede taraf değiştir.'),
+  m('russian-twist', 'Rus Dönüşü', 'Yan karın', 'Yan karın (bel)', 'Russian_Twist', ['abs', 'core'], 'crunch',
+    'Otur, gövdeyi hafif geriye yasla. Ellerle birlikte gövdeyi sağa-sola çevir; kalça sabit kalsın.'),
+  m('side-plank', 'Yan Plank', 'Yan karın', 'Yan karın (bel)', 'Side_Bridge', ['core'], 'hold',
+    'Dirsek omzun altında, vücut düz bir çizgi. Kalçayı düşürme; yarı sürede taraf değiştir.'),
+  // Core
+  m('dead-bug', 'Ölü Böcek', 'Core', 'Derin karın, bel dostu', 'Dead_Bug', ['core', 'abs'], 'hold',
+    'Sırtüstü, kollar tavana, dizler 90°. Karşı kol ve bacağı yavaşça uzat, bel yerden kalkmadan geri getir, taraf değiştir.'),
+  m('plank', 'Plank', 'Core', 'Tüm core', 'Plank', ['core', 'abs'], 'hold',
+    'Dirsekler omuz altında, vücut başından topuğa düz. Karın ve kalçayı sık, beli çukurlaştırma.'),
+  m('plank-knee', 'Plank Diz Çekme (yavaş)', 'Core', 'Tüm core', 'Mountain_Climbers', ['core', 'abs'], 'hold',
+    'Plank pozisyonu, kalça omuz hizasında. Dizleri sırayla göğse yavaşça çek; zıplama yok.'),
+  m('vacuum', 'Karın Vakumu', 'Core', 'İç korse (bel çevresi)', 'Stomach_Vacuum', ['core'], 'hold',
+    'Diz üstü, eller dizlerde. Nefesi tamamen ver, göbeği içe ve yukarı çek, 10-15 sn tut. Nefes al, tekrarla.', 30),
+  // Bacak
+  m('squat', 'Squat', 'Bacak', 'Ön bacak & kalça', 'Bodyweight_Squat', ['quads', 'glutes'], 'press',
+    'Ayaklar omuz genişliğinde, kollar önde. Kalçayı geriye iterek uyluk yere paralel olana kadar in; dizler ayak uçlarıyla aynı yönde, topuklar yerde.'),
 ]
+
+/** Kullanıcı henüz seçim yapmadıysa rutindeki hareketler; gerisi "Hepsini dene" ile ♥'lenerek eklenir */
+export const DEFAULT_ABS = ['squat']
+
+/** Seçili hareketleri rutin sırasına koyar: squat başta (ısınma), vakum en sonda, gerisi katalog sırasında */
+export function routineMoves(ids: string[]) {
+  const rank = (x: AbsMove) => (x.id === 'squat' ? -1 : x.id === 'vacuum' ? 999 : ABS_CATALOG.indexOf(x))
+  return ABS_CATALOG.filter((x) => ids.includes(x.id)).sort((a, b) => rank(a) - rank(b))
+}

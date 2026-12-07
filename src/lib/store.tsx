@@ -43,6 +43,7 @@ export interface AppState {
   customGifs: Record<string, string>
   lastBackup?: string
   absTarget?: number
+  absMoves?: string[]
 }
 
 const KEY = 'recomp-tracker-v1'
@@ -209,6 +210,7 @@ export function normalize(v: unknown): AppState {
     customGifs: s.customGifs ?? {},
     lastBackup: s.lastBackup,
     absTarget: s.absTarget,
+    absMoves: Array.isArray(s.absMoves) ? s.absMoves : undefined,
   }
 }
 
