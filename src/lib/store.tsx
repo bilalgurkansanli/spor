@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { EXERCISES, TARGETS, type Meal } from './plan'
+import { EXERCISES, TARGETS, type Meal, ABS_PLAN_VERSION, DEFAULT_ABS } from './plan'
 
 export interface MealEntry extends Meal { id: string; time: string }
 export interface SetLog { kg: string; reps: string; done: boolean }
@@ -47,6 +47,7 @@ export interface AppState {
   absTarget?: number
   absMoves?: string[]
   absReps?: Record<string, number>
+  absPlanV?: number
 }
 
 const KEY = 'recomp-tracker-v1'
@@ -216,7 +217,8 @@ export function normalize(v: unknown): AppState {
     customGifs: s.customGifs ?? {},
     lastBackup: s.lastBackup,
     absTarget: s.absTarget,
-    absMoves: Array.isArray(s.absMoves) ? s.absMoves : undefined,
+    absMoves: (s.absPlanV ?? 0) < ABS_PLAN_VERSION ? [...DEFAULT_ABS] : Array.isArray(s.absMoves) ? s.absMoves : undefined,
+    absPlanV: ABS_PLAN_VERSION,
     absReps: s.absReps ?? undefined,
   }
 }

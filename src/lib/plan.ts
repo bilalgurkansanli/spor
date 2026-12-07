@@ -304,8 +304,10 @@ export const absMove = (id: string) => ABS_CATALOG.find((x) => x.id === id)
 /** Hedef birimi: "12 tekrar", "20 sn · her taraf" */
 export const repLabel = (mv: AbsMove, n: number) => `${n} ${mv.unit}${mv.side ? ` · ${mv.side}` : ''}`
 
-/** Kullanıcı henüz seçim yapmadıysa rutindeki hareketler */
-export const DEFAULT_ABS = ['squat', 'superman']
+/** Her gün yapılan rutin (kullanıcının katalogdan seçtiği 10 hareket) */
+export const DEFAULT_ABS = ['squat', 'situp', 'toe-touch', 'reverse-crunch', 'lying-leg-raise', 'scissor', 'side-plank', 'dead-bug', 'superman', 'bridge']
+/** Rutin sürümü: artırılınca cihazlardaki kayıtlı seçim bir kez DEFAULT_ABS ile değiştirilir */
+export const ABS_PLAN_VERSION = 1
 
 /** Seçili hareketleri rutin sırasına koyar: kedi-deve ısınma, squat başta, bel hareketleri ve vakum sonda, gerisi katalog sırasında */
 export function routineMoves(ids: string[]) {
