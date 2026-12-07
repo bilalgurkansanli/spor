@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { EXERCISES, TARGETS, type Meal, ABS_PLAN_VERSION, DEFAULT_ABS } from './plan'
+import { EXERCISES, TARGETS, type Meal } from './plan'
 
 export interface MealEntry extends Meal { id: string; time: string }
 export interface SetLog { kg: string; reps: string; done: boolean }
@@ -10,6 +10,8 @@ export interface WorkoutLog {
   cardioSec: number[]
   finished: boolean
 }
+
+export interface AbsEntry { reps?: string[]; sets: boolean[]; target?: number }
 
 export interface DayLog {
   date: string
@@ -25,8 +27,8 @@ export interface DayLog {
   workout: WorkoutLog
   absRounds?: number
   absDone?: boolean
-  /** Karın rutini: hareket başına o günkü hedef tekrar ve set tikleri */
-  absLog?: Record<string, { target: number; sets: boolean[] }>
+  /** Karın rutini: hareket başına her setin tekrarı (ya da saniyesi) ve tikleri */
+  absLog?: Record<string, AbsEntry>
   completed: boolean
   score?: number
   completedAt?: string
@@ -45,9 +47,6 @@ export interface AppState {
   customGifs: Record<string, string>
   lastBackup?: string
   absTarget?: number
-  absMoves?: string[]
-  absReps?: Record<string, number>
-  absPlanV?: number
 }
 
 const KEY = 'recomp-tracker-v1'
@@ -217,9 +216,6 @@ export function normalize(v: unknown): AppState {
     customGifs: s.customGifs ?? {},
     lastBackup: s.lastBackup,
     absTarget: s.absTarget,
-    absMoves: (s.absPlanV ?? 0) < ABS_PLAN_VERSION ? [...DEFAULT_ABS] : Array.isArray(s.absMoves) ? s.absMoves : undefined,
-    absPlanV: ABS_PLAN_VERSION,
-    absReps: s.absReps ?? undefined,
   }
 }
 

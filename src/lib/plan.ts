@@ -207,122 +207,75 @@ export const LEGACY_EXERCISES: Record<string, string> = {
   'decline-crunch': 'Decline Weighted Crunch',
 }
 
-// Evde her gün yapılan karın + bel + bacak rutini (mat üstünde, ekipmansız).
-// Set × tekrar düzeninde; kullanıcı katalogdan kendi hareketlerini seçer.
-export type AbsGroup = 'Üst karın' | 'Alt karın' | 'Yan karın' | 'Core' | 'Bel' | 'Bacak'
-
+// Evde her gün yapılan karın + bel + bacak rutini (mat üstünde, ekipmansız), set × tekrar.
 export interface AbsMove {
   id: string
   name: string
-  group: AbsGroup
   target: string
+  benefit: string
   reps: number
   unit: 'tekrar' | 'sn'
   side?: 'toplam' | 'her taraf'
   note: string
+  /** free-exercise-db klasörü ya da "local:<klasör>" (public/moves altındaki çizim) */
   dbId: string
   muscles: Muscle[]
   motion: Motion
 }
 
 export const ABS_SET_REST = 45
-export const ABS_GROUPS: AbsGroup[] = ['Üst karın', 'Alt karın', 'Yan karın', 'Core', 'Bel', 'Bacak']
 
-const m = (id: string, name: string, group: AbsGroup, target: string, dbId: string, muscles: Muscle[], motion: Motion, note: string,
+const m = (id: string, name: string, target: string, benefit: string, dbId: string, muscles: Muscle[], motion: Motion, note: string,
   reps = 12, unit: AbsMove['unit'] = 'tekrar', side?: AbsMove['side']): AbsMove =>
-  ({ id, name, group, target, dbId, muscles, motion, note, reps, unit, side })
+  ({ id, name, target, benefit, dbId, muscles, motion, note, reps, unit, side })
 
-export const ABS_CATALOG: AbsMove[] = [
-  // Üst karın
-  m('crunch', 'Crunch', 'Üst karın', 'Üst karın', 'Crunches', ['abs'], 'crunch',
-    'Bel yere yapışık, çene ile göğüs arasında yumruk kadar boşluk. Kürek kemiklerini kaldır, tepede 1 sn sık, yavaş in.'),
-  m('situp', 'Tam Mekik (Sit-Up)', 'Üst karın', 'Üst karın', 'Sit-Up', ['abs'], 'crunch',
-    'Dizler bükülü, ayaklar yerde. Gövdeyi dizlere kadar kaldır, omur omur yavaş in. Ellerinle başını çekme.'),
-  m('toe-touch', 'Ayağa Uzanma', 'Üst karın', 'Üst karın', 'Toe_Touchers', ['abs'], 'crunch',
-    'Bacaklar dik havada (dizler hafif bükülü olabilir). Elleri ayak uçlarına uzatırken kürek kemiklerini yerden kaldır, yavaş in.'),
-  m('v-up', 'V-Up (Çakı)', 'Üst karın', 'Tüm karın', 'Jackknife_Sit-Up', ['abs', 'lowerabs'], 'legraise',
-    'Sırtüstü, kollar başın üstünde. Kolları ve düz bacakları aynı anda kaldırıp ortada buluştur, kontrollü in. Zor gelirse dizleri bük.', 10),
-  // Alt karın
-  m('reverse-crunch', 'Ters Mekik', 'Alt karın', 'Alt karın', 'Reverse_Crunch', ['lowerabs'], 'legraise',
-    'Dizler 90°, eller yanda yerde. Kalçayı yerden hafifçe kaldırıp dizleri göğse kıvır, savurmadan in.'),
-  m('seated-tuck', 'Oturarak Diz Çekme', 'Alt karın', 'Alt karın', 'Seated_Leg_Tucks', ['lowerabs', 'abs'], 'legraise',
-    'Eller arkada yerde, gövde hafif geride. Dizleri göğse çek, sonra bacakları yere değdirmeden uzat.'),
-  m('leg-pull-in', 'Yatarak Diz Çekme', 'Alt karın', 'Alt karın', 'Leg_Pull-In', ['lowerabs'], 'legraise',
-    'Sırtüstü, eller kalçanın yanında. Dizleri göğse çek, sonra bacakları yere değdirmeden uzat.'),
-  m('lying-leg-raise', 'Yatarak Bacak Kaldırma', 'Alt karın', 'Alt karın', 'Flat_Bench_Lying_Leg_Raise', ['lowerabs'], 'legraise',
-    'Bel yere bastırılmış, bacaklar düz. Bacakları dik konuma kaldır, yere değdirmeden yavaşça indir. Bel kalkarsa dizleri bük.', 10),
-  m('flutter', 'Makas', 'Alt karın', 'Alt karın', 'Flutter_Kicks', ['lowerabs'], 'legraise',
-    'Eller kalçanın altında, bel yere bastırılmış. Bacaklar yerden 15-20 cm yukarıda, küçük hareketlerle aşağı-yukarı değiştir. Her vuruş 1 sayılır.', 20, 'tekrar', 'toplam'),
-  m('scissor', 'Çapraz Makas', 'Alt karın', 'Alt karın', 'Scissor_Kick', ['lowerabs'], 'legraise',
-    'Bel yerde, bacaklar havada düz. Bacakları yana açıp kapatarak üst üste çaprazla. Her çapraz 1 sayılır.', 20, 'tekrar', 'toplam'),
-  m('hip-raise', 'Dizler Bükülü Kalça Kaldırma', 'Alt karın', 'Alt karın', 'Bent-Knee_Hip_Raise', ['lowerabs'], 'legraise',
-    'Dizler bükülü havada. Alt karnı sıkarak kalçayı yerden birkaç cm kaldır, yavaşça indir.'),
-  // Yan karın
-  m('bicycle', 'Bisiklet Mekik', 'Yan karın', 'Yan karın (bel)', 'Air_Bike', ['abs', 'core'], 'crunch',
-    'Dirseği karşı dizine döndür, diğer bacağı uzat. Hızlı değil, her tarafta omzu iyice çevirerek. Sağ + sol = 2 tekrar.', 20, 'tekrar', 'toplam'),
-  m('heel-touch', 'Topuk Dokunma', 'Yan karın', 'Yan karın (bel)', 'Alternate_Heel_Touchers', ['abs', 'core'], 'crunch',
-    'Dizler bükülü, ayaklar yerde, omuzlar hafif havada. Yana eğilerek aynı taraftaki topuğa dokun. Sağ + sol = 2 tekrar.', 20, 'tekrar', 'toplam'),
-  m('cross-crunch', 'Çapraz Crunch', 'Yan karın', 'Yan karın (bel)', 'Cross-Body_Crunch', ['abs', 'core'], 'crunch',
-    'Eller başın yanında, dizler bükülü. Sağ dirseği sol dizine çaprazlayarak kalk, sonra diğer taraf.', 10, 'tekrar', 'her taraf'),
-  m('oblique-crunch', 'Yan Crunch', 'Yan karın', 'Yan karın (bel)', 'Oblique_Crunches_-_On_The_Floor', ['abs', 'core'], 'crunch',
-    'Dizleri bir yana yatır, omuzlar yerde düz. Bu pozisyonda crunch yap; sonra dizleri öbür yana yatır.', 10, 'tekrar', 'her taraf'),
-  m('russian-twist', 'Rus Dönüşü', 'Yan karın', 'Yan karın (bel)', 'Russian_Twist', ['abs', 'core'], 'crunch',
-    'Otur, gövdeyi hafif geriye yasla. Ellerle birlikte gövdeyi yavaşça sağa-sola çevir; kalça sabit. Sağ + sol = 2 tekrar.', 20, 'tekrar', 'toplam'),
-  m('side-plank', 'Yan Plank', 'Yan karın', 'Yan karın (bel)', 'Side_Bridge', ['core'], 'hold',
-    'Dirsek omzun altında, vücut düz bir çizgi. Kalçayı düşürme.', 20, 'sn', 'her taraf'),
-  // Daha kolay ve hissedilmesi kolay yan karın seçenekleri
-  m('side-bend', 'Ayakta Yana Eğilme', 'Yan karın', 'Yan karın (bel) · en kolay hissedilen', 'Dumbbell_Side_Bend', ['abs', 'core'], 'raise',
-    'Ayakta, bir elinde ağırlık (dolu su şişesi, kitaplı çanta ya da dambıl). Sadece yana eğil, sonra karşı taraftaki yan karnını sıkarak doğrul. Öne-arkaya eğilme. Bir tarafı bitir, sonra elleri değiştir.', 12, 'tekrar', 'her taraf'),
-  m('standing-oblique', 'Ayakta Dirsek-Diz', 'Yan karın', 'Yan karın (bel) · kolay', 'Standing_Oblique_Crunch', ['abs', 'core'], 'crunch',
-    'Ayakta, eller başın yanında. Dizi yandan yukarı kaldırırken aynı taraftaki dirseği dizine indir; yan karnı sık, nefes ver. Bir tarafı bitir, sonra diğer taraf.', 12, 'tekrar', 'her taraf'),
-  m('side-jackknife', 'Yan Yatış Kıvrılma', 'Yan karın', 'Yan karın (bel)', 'Side_Jackknife', ['abs', 'core'], 'crunch',
-    'Yan yat, alttaki kol yerde destek. Üstteki eli başının arkasına koy; gövdeyi ve bacakları aynı anda birkaç cm kaldırıp dirseği kalçaya yaklaştır, yavaş in.', 10, 'tekrar', 'her taraf'),
-  m('knee-side-plank', 'Dizler Yerde Yan Plank', 'Yan karın', 'Yan karın (bel) · kolay', 'Side_Bridge', ['core'], 'hold',
-    'Yan plankın kolay hali: dizler bükülü ve yerde, dirsek omzun altında. Kalçayı yerden kaldırıp omuz-kalça-diz düz çizgide tut.', 20, 'sn', 'her taraf'),
-  m('side-plank-dip', 'Yan Plank Kalça İndirme', 'Yan karın', 'Yan karın (bel)', 'Side_Bridge', ['core'], 'press',
-    'Yan plank pozisyonunda kalçayı yavaşça yere yaklaştır, sonra yan karnını sıkarak yukarı kaldır. Zor gelirse dizler yerde yap.', 10, 'tekrar', 'her taraf'),
-  // Core
-  m('dead-bug', 'Ölü Böcek', 'Core', 'Derin karın, bel dostu', 'Dead_Bug', ['core', 'abs'], 'hold',
-    'Sırtüstü, kollar tavana, dizler 90°. Karşı kol ve bacağı yavaşça uzat, bel yerden kalkmadan geri getir, taraf değiştir.', 10, 'tekrar', 'her taraf'),
-  m('plank', 'Plank', 'Core', 'Tüm core', 'Plank', ['core', 'abs'], 'hold',
-    'Dirsekler omuz altında, vücut başından topuğa düz. Karın ve kalçayı sık, beli çukurlaştırma.', 30, 'sn'),
-  m('plank-knee', 'Plank Diz Çekme (yavaş)', 'Core', 'Tüm core', 'Mountain_Climbers', ['core', 'abs'], 'hold',
-    'Plank pozisyonu, kalça omuz hizasında. Dizleri sırayla göğse yavaşça çek; zıplama yok.', 16, 'tekrar', 'toplam'),
-  m('vacuum', 'Karın Vakumu', 'Core', 'İç korse (bel çevresi)', 'Stomach_Vacuum', ['core'], 'hold',
-    'Diz üstü, eller dizlerde. Nefesi tamamen ver, göbeği içe ve yukarı çek, süre boyunca tut. Her set 1 tutuş.', 15, 'sn'),
-  // Bel (sırt tarafı) — her gün karın çalışırken dengeyi ve duruşu sağlar
-  m('superman', 'Superman', 'Bel', 'Bel (alt sırt)', 'Superman', ['midback'], 'hold',
-    'Yüzüstü, kollar önde uzanmış. Kolları, göğsü ve bacakları birlikte yerden birkaç cm kaldır, 2 sn tut, yavaşça indir. Boyun düz, yere bak.'),
-  m('bridge', 'Köprü', 'Bel', 'Kalça & bel', 'Butt_Lift_Bridge', ['glutes', 'midback'], 'press',
-    'Sırtüstü, dizler bükülü, ayaklar kalçaya yakın. Kalçayı sıkarak omuzdan dize düz çizgi olana kadar kaldır, tepede 2 sn tut, yavaş indir.', 15),
-  m('single-bridge', 'Tek Bacak Köprü', 'Bel', 'Kalça & bel', 'Single_Leg_Glute_Bridge', ['glutes', 'midback'], 'press',
-    'Köprü pozisyonunda bir bacağı düz uzat. Diğer bacağın topuğuyla yere basarak kalçayı kaldır, yavaş indir.', 10, 'tekrar', 'her taraf'),
-  m('back-extension', 'Yerde Sırt Kaldırma', 'Bel', 'Bel (alt sırt)', 'Hyperextensions_With_No_Hyperextension_Bench', ['midback'], 'hold',
-    'Yüzüstü, eller şakaklarda. Göğsü yerden birkaç cm kaldır, 1-2 sn tut, yavaşça in. Bacaklar yerde kalsın, boyun düz.'),
-  m('bird-dog', 'Kuş-Köpek', 'Bel', 'Bel & denge', 'Bird_Dog', ['midback', 'core'], 'hold',
-    'Dört ayak üstünde, sırt düz. Sağ kolu ve sol bacağı aynı anda düz uzat, 2 sn tut, geri getir; sonra diğer taraf. Bel çukurlaşmasın.', 10, 'tekrar', 'her taraf'),
-  m('kickback', 'Dört Ayak Geri Tekme', 'Bel', 'Kalça & bel', 'Glute_Kickback', ['glutes'], 'press',
-    'Dört ayak üstünde, dizi bükülü bacağı tavana doğru kaldır, kalçayı sık, yavaş indir. Bel düz kalsın.', 12, 'tekrar', 'her taraf'),
-  m('cat-camel', 'Kedi-Deve', 'Bel', 'Bel esnekliği (ısınma)', 'Cat_Stretch', ['midback'], 'hold',
-    'Dört ayak üstünde. Nefes verirken sırtı yukarı kamburlaştır, nefes alırken göğsü öne verip beli hafifçe çukurlaştır. Yavaş ve rahat.', 10),
-  // Bacak
-  m('squat', 'Squat', 'Bacak', 'Ön bacak & kalça', 'Bodyweight_Squat', ['quads', 'glutes'], 'press',
+/** Günlük rutin, yapılış sırasıyla: önce ayakta, sonra yerde */
+export const ABS_ROUTINE: AbsMove[] = [
+  m('squat', 'Squat', 'Ön bacak & kalça',
+    'Bacak ve kalçayı güçlendirir; büyük kaslar çalıştığı için evdeki en çok kalori yakan hareket.',
+    'Bodyweight_Squat', ['quads', 'glutes'], 'press',
     'Ayaklar omuz genişliğinde, kollar önde. Kalçayı geriye iterek uyluk yere paralel olana kadar in; dizler ayak uçlarıyla aynı yönde, topuklar yerde.', 15),
+  m('standing-oblique', 'Ayakta Dirsek-Diz', 'Yan karın (bel)',
+    'Yan karın kaslarını çalıştırır; bel kenarlarını sıkılaştırıp beli inceltir.',
+    'local:standing-oblique', ['abs', 'core'], 'crunch',
+    'Ayakta, eller başın yanında. Dizi yandan yukarı kaldırırken aynı taraftaki dirseği dizine indir; yan karnı sık, nefes ver. Bir tarafı bitir, sonra diğer taraf.', 12, 'tekrar', 'her taraf'),
+  m('situp', 'Tam Mekik (Sit-Up)', 'Üst karın',
+    'Karın kaslarının tamamını çalıştırır; kasları kalınlaştırıp güçlendirir.',
+    'Sit-Up', ['abs'], 'crunch',
+    'Dizler bükülü, ayaklar yerde. Gövdeyi dizlere kadar kaldır, omur omur yavaş in. Ellerinle başını çekme.'),
+  m('toe-touch', 'Ayağa Uzanma', 'Üst karın',
+    'Üst karnı hedefler; baklavaların üst sırasını belirginleştirir.',
+    'Toe_Touchers', ['abs'], 'crunch',
+    'Bacaklar dik havada (dizler hafif bükülü olabilir). Elleri ayak uçlarına uzatırken kürek kemiklerini yerden kaldır, yavaş in.'),
+  m('reverse-crunch', 'Ters Mekik', 'Alt karın',
+    'Alt karnı çalıştırır; göbek altındaki bölgeyi sıkılaştırır.',
+    'Reverse_Crunch', ['lowerabs'], 'legraise',
+    'Dizler 90°, eller yanda yerde. Kalçayı yerden hafifçe kaldırıp dizleri göğse kıvır, savurmadan in.'),
+  m('lying-leg-raise', 'Yatarak Bacak Kaldırma', 'Alt karın',
+    'Alt karın ve kalça önü kaslarını güçlendirir; spor salonundaki bacak kaldırmaya destek olur.',
+    'Flat_Bench_Lying_Leg_Raise', ['lowerabs'], 'legraise',
+    'Bel yere bastırılmış, bacaklar düz. Bacakları dik konuma kaldır, yere değdirmeden yavaşça indir. Bel kalkarsa dizleri bük.', 10),
+  m('scissor', 'Çapraz Makas', 'Alt karın',
+    'Alt karnın dayanıklılığını artırır; karnı içeriden toplar.',
+    'Scissor_Kick', ['lowerabs'], 'legraise',
+    'Bel yerde, bacaklar havada düz. Bacakları yana açıp kapatarak üst üste çaprazla. Her çapraz 1 sayılır.', 20, 'tekrar', 'toplam'),
+  m('side-plank', 'Yan Plank', 'Yan karın (bel)',
+    'Yan karın ve bel kenarlarını güçlendirir; gövdeyi dengede tutup duruşu düzeltir.',
+    'Side_Bridge', ['core'], 'hold',
+    'Dirsek omzun altında, vücut düz bir çizgi. Kalçayı düşürme. Zor gelirse dizler yerde yap.', 20, 'sn', 'her taraf'),
+  m('dead-bug', 'Ölü Böcek', 'Derin karın',
+    'Karnın en derindeki korse kasını çalıştırır; beli koruyarak karnı içe toplar.',
+    'Dead_Bug', ['core', 'abs'], 'hold',
+    'Sırtüstü, kollar tavana, dizler 90°. Karşı kol ve bacağı yavaşça uzat, bel yerden kalkmadan geri getir, taraf değiştir.', 10, 'tekrar', 'her taraf'),
+  m('superman', 'Superman', 'Bel (alt sırt)',
+    'Bel ve sırt kaslarını güçlendirir; dik duruşu düzeltir, her gün karın çalışırken dengeyi sağlar.',
+    'Superman', ['midback'], 'hold',
+    'Yüzüstü, kollar önde uzanmış. Kolları, göğsü ve bacakları birlikte yerden birkaç cm kaldır, 2 sn tut, yavaşça indir. Boyun düz, yere bak.'),
+  m('bridge', 'Köprü', 'Kalça & bel',
+    'Kalça ve beli güçlendirir; bel ağrısını önler, kalçayı sıkılaştırır.',
+    'Butt_Lift_Bridge', ['glutes', 'midback'], 'press',
+    'Sırtüstü, dizler bükülü, ayaklar kalçaya yakın. Kalçayı sıkarak omuzdan dize düz çizgi olana kadar kaldır, tepede 2 sn tut, yavaş indir.', 15),
 ]
 
-export const absMove = (id: string) => ABS_CATALOG.find((x) => x.id === id)
-
 /** Hedef birimi: "12 tekrar", "20 sn · her taraf" */
-export const repLabel = (mv: AbsMove, n: number) => `${n} ${mv.unit}${mv.side ? ` · ${mv.side}` : ''}`
-
-/** Her gün yapılan rutin (kullanıcının katalogdan seçtiği 10 hareket) */
-export const DEFAULT_ABS = ['squat', 'situp', 'toe-touch', 'reverse-crunch', 'lying-leg-raise', 'scissor', 'side-plank', 'dead-bug', 'superman', 'bridge']
-/** Rutin sürümü: artırılınca cihazlardaki kayıtlı seçim bir kez DEFAULT_ABS ile değiştirilir */
-export const ABS_PLAN_VERSION = 1
-
-/** Seçili hareketleri rutin sırasına koyar: kedi-deve ısınma, squat başta, bel hareketleri ve vakum sonda, gerisi katalog sırasında */
-export function routineMoves(ids: string[]) {
-  const rank = (x: AbsMove) =>
-    x.id === 'cat-camel' ? -2 : x.id === 'squat' ? -1 : x.id === 'vacuum' ? 999 : x.group === 'Bel' ? 900 + ABS_CATALOG.indexOf(x) : ABS_CATALOG.indexOf(x)
-  return ABS_CATALOG.filter((x) => ids.includes(x.id)).sort((a, b) => rank(a) - rank(b))
-}
+export const repLabel = (mv: AbsMove, n: number | string) => `${n} ${mv.unit}${mv.side ? ` · ${mv.side}` : ''}`

@@ -34,7 +34,7 @@ export function ExerciseAnimator({ dbId, customGif, muscles, motion, className =
           {[0, 1].map((i) => (
             <img
               key={i}
-              src={`${IMG_BASE}${dbId}/${i}.jpg`}
+              src={frameSrc(dbId, i)}
               alt=""
               onLoad={() => setLoaded((l) => (i ? [l[0], true] : [true, l[1]]))}
               onError={() => setFailed(true)}
@@ -47,6 +47,10 @@ export function ExerciseAnimator({ dbId, customGif, muscles, motion, className =
     </div>
   )
 }
+
+/** "local:xxx" → uygulamanın kendi çizdiği kareler (public/moves/xxx/0.svg, 1.svg); diğerleri free-exercise-db */
+const frameSrc = (dbId: string, i: number) =>
+  dbId.startsWith('local:') ? `${import.meta.env.BASE_URL}moves/${dbId.slice(6)}/${i}.svg` : `${IMG_BASE}${dbId}/${i}.jpg`
 
 const HOT = '#EF4444'
 const OFF = '#1E293B'
