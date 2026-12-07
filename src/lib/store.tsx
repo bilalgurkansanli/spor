@@ -25,6 +25,8 @@ export interface DayLog {
   workout: WorkoutLog
   absRounds?: number
   absDone?: boolean
+  /** Karın rutini: hareket başına o günkü hedef tekrar ve set tikleri */
+  absLog?: Record<string, { target: number; sets: boolean[] }>
   completed: boolean
   score?: number
   completedAt?: string
@@ -44,6 +46,7 @@ export interface AppState {
   lastBackup?: string
   absTarget?: number
   absMoves?: string[]
+  absReps?: Record<string, number>
 }
 
 const KEY = 'recomp-tracker-v1'
@@ -118,6 +121,9 @@ export function carryOverWeights(days: Record<string, DayLog>, date: string, w: 
   }
   return changed ? { ...w, sets } : null
 }
+
+/** Karın rutininde o gün tamamlanan set sayısı */
+export const absSetsDone = (d: DayLog) => Object.values(d.absLog ?? {}).reduce((a, e) => a + e.sets.filter(Boolean).length, 0)
 
 export const CARDIO_SEC = 600
 
@@ -211,6 +217,7 @@ export function normalize(v: unknown): AppState {
     lastBackup: s.lastBackup,
     absTarget: s.absTarget,
     absMoves: Array.isArray(s.absMoves) ? s.absMoves : undefined,
+    absReps: s.absReps ?? undefined,
   }
 }
 

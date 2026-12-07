@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, Droplets, Dumbbell, Flame, GraduationCap, Moon, Pencil, Star } from 'lucide-react'
 import { EXERCISES, LEGACY_EXERCISES } from '../lib/plan'
-import { dayKcal, emptyDay, fromKey, todayKey, useStore, workoutProgress, type DayLog } from '../lib/store'
+import { absSetsDone, dayKcal, emptyDay, fromKey, todayKey, useStore, workoutProgress, type DayLog } from '../lib/store'
 import { Card, Pill, fmtTime } from './ui'
 import { kcalStatus } from './Today'
 
@@ -119,10 +119,10 @@ function DayDetail({ day }: { day: DayLog }) {
         <Stat icon={<Dumbbell size={14} />} k="Antrenman" v={`${Math.round(wp.pct * 100)}%`} color="#10B981" />
       </div>
       {day.kcalExpr?.trim() && <div className="rounded-xl bg-white/[.03] p-2.5 font-mono text-[12px] text-mute">{day.kcalExpr} = <b className="text-slate-200">{kcal} kcal</b></div>}
-      {(day.absDone || (day.absRounds ?? 0) > 0) && (
+      {(day.absDone || (day.absRounds ?? 0) > 0 || absSetsDone(day) > 0) && (
         <div className="flex items-center justify-between rounded-xl bg-white/[.03] p-2.5 text-[13px]">
           <span className="text-slate-300">Karın rutini</span>
-          <span className="font-mono text-emerald">{day.absRounds ? `${day.absRounds} tur` : ''}{day.absDone ? ' ✓' : ''}</span>
+          <span className="font-mono text-emerald">{absSetsDone(day) ? `${absSetsDone(day)} set` : day.absRounds ? `${day.absRounds} tur` : ''}{day.absDone ? ' ✓' : ''}</span>
         </div>
       )}
       {wp.done > 0 && (
