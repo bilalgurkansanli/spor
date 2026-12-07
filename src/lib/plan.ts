@@ -270,6 +270,17 @@ export const ABS_CATALOG: AbsMove[] = [
     'Otur, gövdeyi hafif geriye yasla. Ellerle birlikte gövdeyi yavaşça sağa-sola çevir; kalça sabit. Sağ + sol = 2 tekrar.', 20, 'tekrar', 'toplam'),
   m('side-plank', 'Yan Plank', 'Yan karın', 'Yan karın (bel)', 'Side_Bridge', ['core'], 'hold',
     'Dirsek omzun altında, vücut düz bir çizgi. Kalçayı düşürme.', 20, 'sn', 'her taraf'),
+  // Daha kolay ve hissedilmesi kolay yan karın seçenekleri
+  m('side-bend', 'Ayakta Yana Eğilme', 'Yan karın', 'Yan karın (bel) · en kolay hissedilen', 'Dumbbell_Side_Bend', ['abs', 'core'], 'raise',
+    'Ayakta, bir elinde ağırlık (dolu su şişesi, kitaplı çanta ya da dambıl). Sadece yana eğil, sonra karşı taraftaki yan karnını sıkarak doğrul. Öne-arkaya eğilme. Bir tarafı bitir, sonra elleri değiştir.', 12, 'tekrar', 'her taraf'),
+  m('standing-oblique', 'Ayakta Dirsek-Diz', 'Yan karın', 'Yan karın (bel) · kolay', 'Standing_Oblique_Crunch', ['abs', 'core'], 'crunch',
+    'Ayakta, eller başın yanında. Dizi yandan yukarı kaldırırken aynı taraftaki dirseği dizine indir; yan karnı sık, nefes ver. Bir tarafı bitir, sonra diğer taraf.', 12, 'tekrar', 'her taraf'),
+  m('side-jackknife', 'Yan Yatış Kıvrılma', 'Yan karın', 'Yan karın (bel)', 'Side_Jackknife', ['abs', 'core'], 'crunch',
+    'Yan yat, alttaki kol yerde destek. Üstteki eli başının arkasına koy; gövdeyi ve bacakları aynı anda birkaç cm kaldırıp dirseği kalçaya yaklaştır, yavaş in.', 10, 'tekrar', 'her taraf'),
+  m('knee-side-plank', 'Dizler Yerde Yan Plank', 'Yan karın', 'Yan karın (bel) · kolay', 'Side_Bridge', ['core'], 'hold',
+    'Yan plankın kolay hali: dizler bükülü ve yerde, dirsek omzun altında. Kalçayı yerden kaldırıp omuz-kalça-diz düz çizgide tut.', 20, 'sn', 'her taraf'),
+  m('side-plank-dip', 'Yan Plank Kalça İndirme', 'Yan karın', 'Yan karın (bel)', 'Side_Bridge', ['core'], 'press',
+    'Yan plank pozisyonunda kalçayı yavaşça yere yaklaştır, sonra yan karnını sıkarak yukarı kaldır. Zor gelirse dizler yerde yap.', 10, 'tekrar', 'her taraf'),
   // Core
   m('dead-bug', 'Ölü Böcek', 'Core', 'Derin karın, bel dostu', 'Dead_Bug', ['core', 'abs'], 'hold',
     'Sırtüstü, kollar tavana, dizler 90°. Karşı kol ve bacağı yavaşça uzat, bel yerden kalkmadan geri getir, taraf değiştir.', 10, 'tekrar', 'her taraf'),
