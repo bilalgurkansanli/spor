@@ -209,7 +209,7 @@ export const LEGACY_EXERCISES: Record<string, string> = {
 
 // Evde her gün yapılan karın rutini (mat üstünde, ekipmansız). Süre tabanlı devre.
 // Katalogdaki hareketlerden kullanıcı kendi rutinini seçer.
-export type AbsGroup = 'Üst karın' | 'Alt karın' | 'Yan karın' | 'Core' | 'Bacak'
+export type AbsGroup = 'Üst karın' | 'Alt karın' | 'Yan karın' | 'Core' | 'Bel' | 'Bacak'
 
 export interface AbsMove {
   id: string
@@ -225,7 +225,7 @@ export interface AbsMove {
 
 export const ABS_REST = 20
 export const ABS_ROUND_REST = 60
-export const ABS_GROUPS: AbsGroup[] = ['Üst karın', 'Alt karın', 'Yan karın', 'Core', 'Bacak']
+export const ABS_GROUPS: AbsGroup[] = ['Üst karın', 'Alt karın', 'Yan karın', 'Core', 'Bel', 'Bacak']
 
 const m = (id: string, name: string, group: AbsGroup, target: string, dbId: string, muscles: Muscle[], motion: Motion, note: string, work = 40): AbsMove =>
   ({ id, name, group, target, dbId, muscles, motion, note, work })
@@ -277,16 +277,19 @@ export const ABS_CATALOG: AbsMove[] = [
     'Plank pozisyonu, kalça omuz hizasında. Dizleri sırayla göğse yavaşça çek; zıplama yok.'),
   m('vacuum', 'Karın Vakumu', 'Core', 'İç korse (bel çevresi)', 'Stomach_Vacuum', ['core'], 'hold',
     'Diz üstü, eller dizlerde. Nefesi tamamen ver, göbeği içe ve yukarı çek, 10-15 sn tut. Nefes al, tekrarla.', 30),
+  // Bel (sırt tarafı) — her gün karın çalışırken dengeyi sağlar
+  m('superman', 'Superman', 'Bel', 'Bel (alt sırt)', 'Superman', ['midback'], 'hold',
+    'Yüzüstü, kollar önde uzanmış. Kolları, göğsü ve bacakları birlikte yerden birkaç cm kaldır, 2 sn tut, yavaşça indir. Boyun düz, yere bak.'),
   // Bacak
   m('squat', 'Squat', 'Bacak', 'Ön bacak & kalça', 'Bodyweight_Squat', ['quads', 'glutes'], 'press',
     'Ayaklar omuz genişliğinde, kollar önde. Kalçayı geriye iterek uyluk yere paralel olana kadar in; dizler ayak uçlarıyla aynı yönde, topuklar yerde.'),
 ]
 
 /** Kullanıcı henüz seçim yapmadıysa rutindeki hareketler; gerisi "Hepsini dene" ile ♥'lenerek eklenir */
-export const DEFAULT_ABS = ['squat']
+export const DEFAULT_ABS = ['squat', 'superman']
 
-/** Seçili hareketleri rutin sırasına koyar: squat başta (ısınma), vakum en sonda, gerisi katalog sırasında */
+/** Seçili hareketleri rutin sırasına koyar: squat başta (ısınma), superman ve vakum en sonda, gerisi katalog sırasında */
 export function routineMoves(ids: string[]) {
-  const rank = (x: AbsMove) => (x.id === 'squat' ? -1 : x.id === 'vacuum' ? 999 : ABS_CATALOG.indexOf(x))
+  const rank = (x: AbsMove) => (x.id === 'squat' ? -1 : x.id === 'superman' ? 998 : x.id === 'vacuum' ? 999 : ABS_CATALOG.indexOf(x))
   return ABS_CATALOG.filter((x) => ids.includes(x.id)).sort((a, b) => rank(a) - rank(b))
 }
