@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#f8fafc"/>
+  <line x1="40" y1="290" x2="360" y2="290" stroke="#e2e8f0" stroke-width="4"/>
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- duran bacak -->
+    <path d="M186 192 L184 240 L182 284" stroke="#1f2937" stroke-width="18"/>
+    <path d="M170 286 H192" stroke="#1f2937" stroke-width="8"/>
+    <!-- yandan kaldırılan diz -->
+    <path d="M214 192 L258 158 L266 212" stroke="#1f2937" stroke-width="18"/>
+    <path d="M264 216 H280" stroke="#1f2937" stroke-width="8"/>
+    <!-- yana bükülmüş gövde ve şort -->
+    <path d="M202 182 L226 122" stroke="#1f2937" stroke-width="56"/>
+    <path d="M178 176 H222 L226 202 H176 Z" fill="#10B981" stroke="#10B981" stroke-width="6"/>
+    <!-- sıkışan yan karın -->
+    <ellipse cx="236" cy="160" rx="8" ry="17" fill="#EF4444" opacity=".8" stroke="none" transform="rotate(22 236 160)"/>
+    <!-- kollar: sol dirsek yukarıda, sağ dirsek dize iniyor -->
+    <path d="M200 114 L170 80 L222 60" stroke="#1f2937" stroke-width="14"/>
+    <path d="M248 126 L252 146 L246 80" stroke="#1f2937" stroke-width="14"/>
+    <!-- buluşma noktası -->
+    <circle cx="255" cy="152" r="9" fill="none" stroke="#F59E0B" stroke-width="3"/>
+    <!-- baş -->
+    <circle cx="236" cy="74" r="22" fill="#1f2937" stroke="none"/>
+  </g>
+</svg>
