@@ -4,6 +4,7 @@ import { Activity, Bike, Check, ChevronDown, Dumbbell, Footprints, Link2, ListOr
 import { CARDIO, EXERCISES, type Exercise } from '../lib/plan'
 import { CARDIO_SEC, carryOverWeights, emptyDay, fromKey, lastSession, useStore, workoutProgress, type SetLog } from '../lib/store'
 import { ExerciseAnimator } from './Visuals'
+import AbsRoutine from './AbsRoutine'
 import { Card, Pill, beep, fmtTime } from './ui'
 
 export default function Workout() {
@@ -74,6 +75,10 @@ export default function Workout() {
         ))}
 
         <Cardio />
+
+        <div id="abs" className="scroll-mt-24">
+          <AbsRoutine />
+        </div>
       </div>
 
       <div className="lg:col-span-4">
@@ -101,6 +106,13 @@ export default function Workout() {
                     <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[10px] ${ok ? 'bg-emerald text-ink' : 'bg-white/5 text-mute'}`}>{ok ? <Check size={11} /> : <Activity size={11} />}</span>
                     <span className={`truncate ${ok ? 'text-mute line-through' : ''}`}>Kardiyo · 3 × 10 dk</span>
                   </> })()}
+                </button>
+              </li>
+              <li>
+                <button onClick={() => document.getElementById('abs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                  className="flex w-full items-center gap-2 text-left hover:text-white">
+                  <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[10px] ${day.absDone ? 'bg-emerald text-ink' : 'bg-white/5 text-mute'}`}>{day.absDone ? <Check size={11} /> : <Timer size={11} />}</span>
+                  <span className={`truncate ${day.absDone ? 'text-mute line-through' : ''}`}>Karın rutini · 11 hareket</span>
                 </button>
               </li>
             </ol>
