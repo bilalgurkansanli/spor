@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#f8fafc"/>
+  <line x1="40" y1="290" x2="360" y2="290" stroke="#e2e8f0" stroke-width="4"/>
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- bacaklar -->
+    <path d="M186 192 L184 240 L182 284" stroke="#1f2937" stroke-width="18"/>
+    <path d="M214 192 L216 240 L218 284" stroke="#1f2937" stroke-width="18"/>
+    <path d="M170 286 H192 M208 286 H230" stroke="#1f2937" stroke-width="8"/>
+    <!-- gövde ve şort -->
+    <path d="M200 182 L200 116" stroke="#1f2937" stroke-width="56"/>
+    <path d="M178 178 H222 L224 204 H176 Z" fill="#10B981" stroke="#10B981" stroke-width="6"/>
+    <!-- yan karın -->
+    <ellipse cx="222" cy="152" rx="7" ry="20" fill="#EF4444" opacity=".35" stroke="none"/>
+    <!-- kollar: eller başın arkasında -->
+    <path d="M174 112 L140 82 L184 60" stroke="#1f2937" stroke-width="14"/>
+    <path d="M226 112 L260 82 L216 60" stroke="#1f2937" stroke-width="14"/>
+    <!-- baş -->
+    <circle cx="200" cy="70" r="22" fill="#1f2937" stroke="none"/>
+  </g>
+</svg>
