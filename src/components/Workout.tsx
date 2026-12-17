@@ -103,7 +103,7 @@ export default function Workout() {
                 <button onClick={() => document.getElementById('abs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                   className="flex w-full items-center gap-2 text-left hover:text-white">
                   <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[10px] ${day.absDone ? 'bg-emerald text-ink' : 'bg-white/5 text-mute'}`}>{day.absDone ? <Check size={11} /> : <Timer size={11} />}</span>
-                  <span className={`truncate ${day.absDone ? 'text-mute line-through' : ''}`}>Karın rutini · 11 hareket</span>
+                  <span className={`truncate ${day.absDone ? 'text-mute line-through' : ''}`}>Karın rutini</span>
                 </button>
               </li>
               <li>

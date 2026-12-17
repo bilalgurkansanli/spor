@@ -277,5 +277,14 @@ export const ABS_ROUTINE: AbsMove[] = [
     'Sırtüstü, dizler bükülü, ayaklar kalçaya yakın. Kalçayı sıkarak omuzdan dize düz çizgi olana kadar kaldır, tepede 2 sn tut, yavaş indir.', 15),
 ]
 
+/** Karın rutini 3 spor gününe bölünür; her gün bir alt karın, bir mekik, bir yan karın ve bir bel/bacak hareketi */
+export const ABS_DAYS = [
+  { id: 'A', name: '1. Gün', ids: ['lying-leg-raise', 'situp', 'side-plank', 'superman'] },
+  { id: 'B', name: '2. Gün', ids: ['scissor', 'reverse-crunch', 'standing-oblique', 'bridge'] },
+  { id: 'C', name: '3. Gün', ids: ['toe-touch', 'dead-bug', 'squat'] },
+] as const
+export type AbsDayId = (typeof ABS_DAYS)[number]['id']
+export const absDayMoves = (id: AbsDayId) => ABS_ROUTINE.filter((x) => (ABS_DAYS.find((d) => d.id === id)!.ids as readonly string[]).includes(x.id))
+
 /** Hedef birimi: "12 tekrar", "20 sn · her taraf" */
 export const repLabel = (mv: AbsMove, n: number | string) => `${n} ${mv.unit}${mv.side ? ` · ${mv.side}` : ''}`

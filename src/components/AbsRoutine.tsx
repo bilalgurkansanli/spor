@@ -2,13 +2,22 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronDown, Timer, X } from 'lucide-react'
-import { ABS_ROUTINE, ABS_SET_REST, repLabel, type AbsMove } from '../lib/plan'
+import { ABS_DAYS, ABS_SET_REST, absDayMoves, repLabel, type AbsDayId, type AbsMove } from '../lib/plan'
 import { fromKey, useStore, type AbsEntry, type DayLog } from '../lib/store'
 import { ExerciseAnimator } from './Visuals'
 import { Card, Pill, beep, fmtTime } from './ui'
 
 /** Kabaca süre tahmini: set başına ~45 sn çalışma + 45 sn dinlenme */
-const estMin = (sets: number) => Math.round(ABS_ROUTINE.length * sets * 1.5)
+const estMin = (moves: number, sets: number) => Math.round(moves * sets * 1.5)
+
+/** Bugün hangi karın günü: seçildiyse o, yoksa en son yapılan günün bir sonrakisi */
+function pickDay(days: Record<string, DayLog>, date: string): AbsDayId {
+  if (days[date]?.absDay) return days[date].absDay!
+  const prev = Object.keys(days).filter((k) => k < date && days[k].absDay && (days[k].absDone || Object.values(days[k].absLog ?? {}).some((e) => e.sets.some(Boolean)))).sort().pop()
+  if (!prev) return 'A'
+  const i = ABS_DAYS.findIndex((d) => d.id === days[prev].absDay)
+  return ABS_DAYS[(i + 1) % ABS_DAYS.length].id
+}
 
 /** Bir hareketin, verilen tarihten önceki en son yapıldığı gün (en az bir seti işaretlenmiş) */
 function lastEntry(days: Record<string, DayLog>, id: string, before: string) {
@@ -29,9 +38,11 @@ export default function AbsRoutine() {
   const [open, setOpen] = useState<string | null>(null)
   const [rest, setRest] = useState<number | null>(null)
 
+  const absDay = pickDay(state.days, date)
+  const moves = absDayMoves(absDay)
   const ticks = (d: DayLog, id: string) => Array.from({ length: setsN }, (_, k) => d.absLog?.[id]?.sets[k] ?? false)
-  const totalSets = ABS_ROUTINE.length * setsN
-  const doneSets = ABS_ROUTINE.reduce((a, mv) => a + ticks(day, mv.id).filter(Boolean).length, 0)
+  const totalSets = moves.length * setsN
+  const doneSets = moves.reduce((a, mv) => a + ticks(day, mv.id).filter(Boolean).length, 0)
   const done = !!day.absDone
 
   // Set arası dinlenme sayacı
@@ -58,15 +69,24 @@ export default function AbsRoutine() {
   const write = (mv: AbsMove, values: string[], sets: boolean[]) =>
     updateDay((d) => {
       const log = { ...(d.absLog ?? {}), [mv.id]: { reps: values, sets } }
-      const all = ABS_ROUTINE.every((x) => Array.from({ length: setsN }, (_, k) => log[x.id]?.sets[k] ?? false).every(Boolean))
-      return { ...d, absLog: log, absDone: all ? true : d.absDone }
+      const all = moves.every((x) => Array.from({ length: setsN }, (_, k) => log[x.id]?.sets[k] ?? false).every(Boolean))
+      return { ...d, absDay, absLog: log, absDone: all ? true : d.absDone }
     })
 
   return (
     <Card title="Karın Rutini" icon={<Timer size={16} />}
       action={<Pill color={done ? '#10B981' : '#94A3B8'}>{done ? 'Tamamlandı ✓' : `${doneSets}/${totalSets} set`}</Pill>}>
+      <div className="mb-3 grid grid-cols-3 gap-2">
+        {ABS_DAYS.map((d) => (
+          <button key={d.id} onClick={() => updateDay((x) => ({ ...x, absDay: d.id }))}
+            className={`rounded-xl border px-2 py-1.5 text-center transition ${absDay === d.id ? 'border-emerald/60 bg-emerald/10 text-emerald' : 'border-white/10 bg-white/[.03] text-slate-300'}`}>
+            <div className="text-sm font-semibold">{d.name}</div>
+            <div className="text-[11px] opacity-80">{d.ids.length} hareket</div>
+          </button>
+        ))}
+      </div>
       <ul className="mb-3 space-y-2">
-        {ABS_ROUTINE.map((mv, idx) => {
+        {moves.map((mv, idx) => {
           const last = lastEntry(state.days, mv.id, date)
           const sets = ticks(day, mv.id)
           const values = sets.map((_, i) => shown(mv, i, last))
@@ -132,11 +152,11 @@ export default function AbsRoutine() {
             <button key={n} onClick={() => setState((s) => ({ ...s, absTarget: n }))}
               className={`rounded-xl border px-2 py-1.5 text-center transition ${setsN === n ? 'border-emerald/60 bg-emerald/10 text-emerald' : 'border-white/10 bg-white/[.03] text-slate-300'}`}>
               <div className="text-sm font-semibold">{n} set</div>
-              <div className="font-mono text-[11px] opacity-80">~{estMin(n)} dk</div>
+              <div className="font-mono text-[11px] opacity-80">~{estMin(moves.length, n)} dk</div>
             </button>
           ))}
         </div>
-        <motion.button whileTap={{ scale: 0.85 }} onClick={() => updateDay((d) => ({ ...d, absDone: !d.absDone }))}
+        <motion.button whileTap={{ scale: 0.85 }} onClick={() => updateDay((d) => ({ ...d, absDay, absDone: !d.absDone }))}
           aria-label={done ? 'Tamamlandı işaretini kaldır' : 'Tamamladım'}
           className={`flex w-12 items-center justify-center rounded-xl border transition ${done ? 'border-emerald bg-emerald text-ink' : 'border-white/10 bg-white/5 text-mute'}`}>
           <Check size={22} strokeWidth={3} />
