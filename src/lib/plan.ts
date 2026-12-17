@@ -207,7 +207,7 @@ export const LEGACY_EXERCISES: Record<string, string> = {
   'decline-crunch': 'Decline Weighted Crunch',
 }
 
-// Evde her gün yapılan karın + bel + bacak rutini (mat üstünde, ekipmansız), set × tekrar.
+// Spor günü, kardiyodan önce yapılan karın rutini (mat üstünde, ekipmansız), set × tekrar.
 export interface AbsMove {
   id: string
   name: string
@@ -229,20 +229,12 @@ const m = (id: string, name: string, target: string, benefit: string, dbId: stri
   reps = 12, unit: AbsMove['unit'] = 'tekrar', side?: AbsMove['side']): AbsMove =>
   ({ id, name, target, benefit, dbId, muscles, motion, note, reps, unit, side })
 
-/** Rutin, yapılış sırasıyla: bacaklar havada olan hareketler başta (bacaklar daha az yorgunken, kramp riski düşük), sonra mekikler, yan karın, ayakta hareketler, en sonda bel */
+/** Rutin, yapılış sırasıyla: bacak kaldırmalar başta (bacaklar daha az yorgunken), sonra mekikler, en sonda ayakta yan karın */
 export const ABS_ROUTINE: AbsMove[] = [
   m('lying-leg-raise', 'Yatarak Bacak Kaldırma', 'Alt karın',
     'Alt karın ve kalça önü kaslarını güçlendirir; spor salonundaki bacak kaldırmaya destek olur.',
     'Flat_Bench_Lying_Leg_Raise', ['lowerabs'], 'legraise',
     'Bel yere bastırılmış, bacaklar düz. Bacakları dik konuma kaldır, yere değdirmeden yavaşça indir. Bel kalkarsa dizleri bük.', 10),
-  m('scissor', 'Çapraz Makas', 'Alt karın',
-    'Alt karnın dayanıklılığını artırır; karnı içeriden toplar.',
-    'Scissor_Kick', ['lowerabs'], 'legraise',
-    'Bel yerde, bacaklar havada düz. Bacakları yana açıp kapatarak üst üste çaprazla. Her çapraz 1 sayılır.', 20, 'tekrar', 'toplam'),
-  m('toe-touch', 'Ayağa Uzanma', 'Üst karın',
-    'Üst karnı hedefler; baklavaların üst sırasını belirginleştirir.',
-    'Toe_Touchers', ['abs'], 'crunch',
-    'Bacaklar dik havada (dizler hafif bükülü olabilir). Elleri ayak uçlarına uzatırken kürek kemiklerini yerden kaldır, yavaş in.'),
   m('reverse-crunch', 'Ters Mekik', 'Alt karın',
     'Alt karnı çalıştırır; göbek altındaki bölgeyi sıkılaştırır.',
     'Reverse_Crunch', ['lowerabs'], 'legraise',
@@ -251,40 +243,15 @@ export const ABS_ROUTINE: AbsMove[] = [
     'Karın kaslarının tamamını çalıştırır; kasları kalınlaştırıp güçlendirir.',
     'Sit-Up', ['abs'], 'crunch',
     'Dizler bükülü, ayaklar yerde. Gövdeyi dizlere kadar kaldır, omur omur yavaş in. Ellerinle başını çekme.'),
-  m('dead-bug', 'Ölü Böcek', 'Derin karın',
-    'Karnın en derindeki korse kasını çalıştırır; beli koruyarak karnı içe toplar.',
-    'Dead_Bug', ['core', 'abs'], 'hold',
-    'Sırtüstü, kollar tavana, dizler 90°. Karşı kol ve bacağı yavaşça uzat, bel yerden kalkmadan geri getir, taraf değiştir.', 10, 'tekrar', 'her taraf'),
-  m('side-plank', 'Yan Plank', 'Yan karın (bel)',
-    'Yan karın ve bel kenarlarını güçlendirir; gövdeyi dengede tutup duruşu düzeltir.',
-    'Side_Bridge', ['core'], 'hold',
-    'Dirsek omzun altında, vücut düz bir çizgi. Kalçayı düşürme. Zor gelirse dizler yerde yap.', 20, 'sn', 'her taraf'),
+  m('toe-touch', 'Ayağa Uzanma', 'Üst karın',
+    'Üst karnı hedefler; baklavaların üst sırasını belirginleştirir.',
+    'Toe_Touchers', ['abs'], 'crunch',
+    'Bacaklar dik havada (dizler hafif bükülü olabilir). Elleri ayak uçlarına uzatırken kürek kemiklerini yerden kaldır, yavaş in.'),
   m('standing-oblique', 'Ayakta Dirsek-Diz', 'Yan karın (bel)',
     'Yan karın kaslarını çalıştırır; bel kenarlarını sıkılaştırıp beli inceltir.',
     'local:standing-oblique', ['abs', 'core'], 'crunch',
     'Ayakta, eller başın yanında. Dizi yandan yukarı kaldırırken aynı taraftaki dirseği dizine indir; yan karnı sık, nefes ver. Bir tarafı bitir, sonra diğer taraf.', 12, 'tekrar', 'her taraf'),
-  m('squat', 'Squat', 'Ön bacak & kalça',
-    'Bacak ve kalçayı güçlendirir; büyük kaslar çalıştığı için evdeki en çok kalori yakan hareket.',
-    'Bodyweight_Squat', ['quads', 'glutes'], 'press',
-    'Ayaklar omuz genişliğinde, kollar önde. Kalçayı geriye iterek uyluk yere paralel olana kadar in; dizler ayak uçlarıyla aynı yönde, topuklar yerde.', 15),
-  m('superman', 'Superman', 'Bel (alt sırt)',
-    'Bel ve sırt kaslarını güçlendirir; dik duruşu düzeltir, her gün karın çalışırken dengeyi sağlar.',
-    'Superman', ['midback'], 'hold',
-    'Yüzüstü, kollar önde uzanmış. Kolları, göğsü ve bacakları birlikte yerden birkaç cm kaldır, 2 sn tut, yavaşça indir. Boyun düz, yere bak.'),
-  m('bridge', 'Köprü', 'Kalça & bel',
-    'Kalça ve beli güçlendirir; bel ağrısını önler, kalçayı sıkılaştırır.',
-    'Butt_Lift_Bridge', ['glutes', 'midback'], 'press',
-    'Sırtüstü, dizler bükülü, ayaklar kalçaya yakın. Kalçayı sıkarak omuzdan dize düz çizgi olana kadar kaldır, tepede 2 sn tut, yavaş indir.', 15),
 ]
-
-/** Karın rutini 3 spor gününe bölünür; her gün bir alt karın, bir mekik, bir yan karın ve bir bel/bacak hareketi */
-export const ABS_DAYS = [
-  { id: 'A', name: '1. Gün', ids: ['lying-leg-raise', 'situp', 'side-plank', 'superman'] },
-  { id: 'B', name: '2. Gün', ids: ['scissor', 'reverse-crunch', 'standing-oblique', 'bridge'] },
-  { id: 'C', name: '3. Gün', ids: ['toe-touch', 'dead-bug', 'squat'] },
-] as const
-export type AbsDayId = (typeof ABS_DAYS)[number]['id']
-export const absDayMoves = (id: AbsDayId) => ABS_ROUTINE.filter((x) => (ABS_DAYS.find((d) => d.id === id)!.ids as readonly string[]).includes(x.id))
 
 /** Hedef birimi: "12 tekrar", "20 sn · her taraf" */
 export const repLabel = (mv: AbsMove, n: number | string) => `${n} ${mv.unit}${mv.side ? ` · ${mv.side}` : ''}`

@@ -30,7 +30,6 @@ export interface DayLog {
   /** Karın rutini: hareket başına her setin tekrarı (ya da saniyesi) ve tikleri */
   absLog?: Record<string, AbsEntry>
   /** O gün yapılan karın günü (A / B / C) */
-  absDay?: 'A' | 'B' | 'C'
   completed: boolean
   score?: number
   completedAt?: string
